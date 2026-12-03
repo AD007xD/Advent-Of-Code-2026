@@ -7,7 +7,7 @@ import (
 )
 
 func main() {
-	
+
 	path := []byte{'r', 'o', 'y', 'g', 'b', 'v'} 
 	waypoint_count := make([]int, 6)	
 	waypoint := -1
@@ -36,7 +36,7 @@ func main() {
 
 	max_distance := 0
 	prev_waypoint := 0
-	for i := 0; i < 6; i++{
+	for i := range 6{
 		index := (6-i)%6
 		count := waypoint_count[index]
 		if count == 0 {
