@@ -6,45 +6,80 @@ import (
 	"os"
 )
 
-func main(){
-	
+type coords struct {
+	x, y int
+}
+
+func main() {
+
 	file, err := os.Open("input.txt")
-	if err != nil{
+	if err != nil {
 		fmt.Println(err)
 		os.Exit(1)
 	}
 	defer file.Close()
-	length := 141 // 5 for test cases, 141 for puzzle input
+
 	scanner := bufio.NewScanner(file)
-	lines := make([]string, 0, length)
+	var lines []string
 	for scanner.Scan() {
 		lines = append(lines, scanner.Text())
 	}
 
-	fmt.Println("Size of matrix: ", len(lines))
-
-	squareCount := 0
-	for side := 1; side <= length; side++{
-		for row := 0; row < length - side; row++{
-			for col := 0; col < length - side; col++{
-				a := lines[row][col]
-				b := lines[row][col+side]
-				c := lines[row+side][col]
-				d := lines[row+side][col+side]
-
-				if a != byte('#'){
-					continue
-				}
-
-				if a == b && a == c && a == d {
-					fmt.Println("Match!")
-					// fmt.Printf("a: [%d][%d], b: [%d][%d]\n c: [%d][%d], d: [%d][%d]\n", row, col, row, col+side, row+side, col, row+side, col+side)
-					squareCount++
-				}
+	treeCoords := make([]coords, 0)
+	for y, line := range lines {
+		for x, cell := range line {
+			if cell == '#' {
+				treeCoords = append(treeCoords, coords{x, y})
 			}
 		}
 	}
 
-	fmt.Println("Square count: ", squareCount)
+	rotatedCount := 0
+	squareCount := 0
+	for i := range len(treeCoords) - 3 {
+		a := treeCoords[i]
 
+		for j := i + 1; j < len(treeCoords)-2; j++ {
+			b := treeCoords[j]
+
+			ab := coords{a.x - b.x, a.y - b.y}
+
+			for k := j + 1; k < len(treeCoords)-1; k++ {
+				d := treeCoords[k]
+
+				da := coords{d.x - a.x, d.y - a.y}
+
+				rot1 := coords{-ab.y, ab.x}
+				rot2 := coords{ab.y, -ab.x}
+
+				if da != rot1 && da != rot2 {
+					continue
+				}
+
+				if ab.x*da.x+ab.y*da.y != 0 {
+					continue
+				}
+
+				for l := k + 1; l < len(treeCoords); l++ {
+					c := treeCoords[l]
+					bc := coords{b.x - c.x, b.y - c.y}
+
+					if bc != (coords{-da.x, -da.y}) {
+						continue
+					}
+
+					if ab.x*bc.x+ab.y*bc.y != 0 {
+						continue
+					}
+
+					rotatedCount++
+					if ab.x == 0 || ab.y == 0 {
+						squareCount++
+					}
+				}
+			}
+		}
+	}
+	fmt.Println("Square count: ", squareCount)
+	fmt.Println("Rotated Square count: ", rotatedCount)
 }
