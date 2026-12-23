@@ -13,13 +13,14 @@ func main(){
 	}
 	defer file.Close()
 
-	instCount := 0
+	barcode := ""
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
 		text := scanner.Text()
-		instCount += instructionLength(text)		
+		barcode += text
 	}
-
+	
+	instCount := instructionLength(barcode)
 	fmt.Println("instructionLength", instCount)
 }
 
